@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Notas</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="brand">📘 Diário cetep / lnab</div><div id="header-user" class="small"></div></div>
+<div class="container card"><h3>Notas</h3>
+<div style="display:flex;gap:8px;align-items:center"><select id="selNotas" class="input" style="width:360px"></select><button id="btnLoad" class="btn">Carregar</button></div>
+<div id="areaNotas"></div>
+<div style="margin-top:12px"><button onclick="go('dashboard.html')" class="btn">Voltar</button></div>
+</div>
+<script src="js/script.js"></script>
+<script>
+const KEY='diario_cetep_lnab_v1';
+function requireAuth(){ const u=sessionStorage.getItem('diario_user'); if(!u){ alert('Faça login'); window.location.href='index.html'; return null } return u; }
+function populateSelect(){ const u=requireAuth(); if(!u) return; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); const sel=document.getElementById('selNotas'); sel.innerHTML=''; Object.keys((s[u].turmas)||{}).forEach(tn=>{ const o=document.createElement('option'); o.value=tn; o.text=tn; sel.appendChild(o); }); document.getElementById('btnLoad').onclick = loadNotas; }
+function loadNotas(){ const u=requireAuth(); if(!u) return; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); const tname=document.getElementById('selNotas').value; const area=document.getElementById('areaNotas'); area.innerHTML=''; if(!tname) return area.textContent='Selecione turma'; const t=s[u].turmas[tname]; const table=document.createElement('table'); table.className='table'; table.innerHTML='<thead><tr><th>Aluno</th><th>U1</th><th>U2</th><th>U3</th><th>Total</th><th>Média</th><th>Status</th></tr></thead>'; const tbody=document.createElement('tbody');
+  t.alunos.forEach((al,idx)=>{ const notas=t.notas[idx]||[0,0,0]; const total=(notas[0]||0)+(notas[1]||0)+(notas[2]||0); const media=(total/3).toFixed(1); const tr=document.createElement('tr'); tr.innerHTML = `<td style="text-align:left;padding-left:8px">${al}</td><td><input type="number" min="0" max="10" value="${notas[0]||0}" data-i="${idx}" data-u="0" class="notaInp"></td><td><input type="number" min="0" max="10" value="${notas[1]||0}" data-i="${idx}" data-u="1" class="notaInp"></td><td><input type="number" min="0" max="10" value="${notas[2]||0}" data-i="${idx}" data-u="2" class="notaInp"></td><td>${total}</td><td>${media}</td><td>${total>=15?'<span class="status-green">Aprovado</span>':'<span class="status-red">Recuperação</span>'}</td>`; tbody.appendChild(tr); });
+  table.appendChild(tbody); area.appendChild(table);
+  area.querySelectorAll('.notaInp').forEach(inp=> inp.onchange = (e)=>{ const i=parseInt(e.target.dataset.i,10), uidx=parseInt(e.target.dataset.u,10); let v=Number(e.target.value)||0; if(v<0)v=0; if(v>10)v=10; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[sessionStorage.getItem('diario_user')].turmas[tname].notas[i][uidx]=v; localStorage.setItem(KEY, JSON.stringify(s)); loadNotas(); });
+}
+window.addEventListener('load', populateSelect);
+</script>
+</body></html>

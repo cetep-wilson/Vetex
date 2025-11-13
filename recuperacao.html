@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Recuperação</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="brand">📘 Diário cetep / lnab</div><div id="header-user" class="small"></div></div>
+<div class="container card"><h3>Recuperação</h3>
+<div style="display:flex;gap:8px;align-items:center"><select id="selRec" class="input" style="width:360px"></select><button id="btnLoadRec" class="btn">Carregar</button></div>
+<div id="areaRec"></div>
+<div style="margin-top:12px"><button onclick="go('dashboard.html')" class="btn">Voltar</button></div>
+</div>
+<script src="js/script.js"></script>
+<script>
+const KEY='diario_cetep_lnab_v1';
+function populateRec(){ const u=sessionStorage.getItem('diario_user'); if(!u){ window.location='index.html'; return; } const s=JSON.parse(localStorage.getItem(KEY)||'{}'); const sel=document.getElementById('selRec'); sel.innerHTML=''; Object.keys((s[u].turmas)||{}).forEach(tn=>{ const o=document.createElement('option'); o.value=tn; o.text=tn; sel.appendChild(o); }); document.getElementById('btnLoadRec').onclick = loadRec; }
+function loadRec(){ const u=sessionStorage.getItem('diario_user'); const s=JSON.parse(localStorage.getItem(KEY)||'{}'); const name=document.getElementById('selRec').value; const area=document.getElementById('areaRec'); area.innerHTML=''; if(!name) return area.textContent='Selecione turma'; const t=s[u].turmas[name]; t.alunos.forEach((al,idx)=>{ const total=(t.notas[idx]||[0,0,0]).reduce((a,b)=>a+Number(b||0),0); if(total>=15) return; const row=document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.marginBottom='8px'; const left=document.createElement('div'); left.innerHTML='<strong>'+al+'</strong><div class="small">Total: '+total+'/30</div>'; const right=document.createElement('div'); const inp=document.createElement('input'); inp.type='number'; inp.min=0; inp.max=10; inp.style.width='80px'; inp.value = (t.recovery && t.recovery[idx]!=null)?t.recovery[idx]:''; const btn=document.createElement('button'); btn.className='btn'; btn.textContent='Salvar'; btn.onclick = ()=>{ t.recovery = t.recovery||Array(t.alunos.length).fill(null); t.recovery[idx]=Number(inp.value)||0; localStorage.setItem(KEY, JSON.stringify(s)); loadRec(); }; right.appendChild(inp); right.appendChild(btn); row.appendChild(left); row.appendChild(right); area.appendChild(row); }); if(area.innerHTML==='') area.textContent='Nenhum aluno em recuperação.'; }
+window.addEventListener('load', populateRec);
+</script>
+</body></html>

@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Cadastrar Professor</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="brand">📘 Diário cetep / lnab</div></div>
+<div class="container card"><h3>Cadastrar professor</h3>
+<input id="user" class="input" placeholder="Usuário"/>
+<input id="pass" class="input" placeholder="Senha"/>
+<div class="small">Dias permitidos:</div>
+<div class="days-row"><label><input class="reg-day" type="checkbox" value="1"/> Seg</label><label><input class="reg-day" type="checkbox" value="2"/> Ter</label><label><input class="reg-day" type="checkbox" value="3"/> Qua</label><label><input class="reg-day" type="checkbox" value="4"/> Qui</label><label><input class="reg-day" type="checkbox" value="5"/> Sex</label></div>
+<div style="display:flex;gap:8px;margin-top:8px"><button id="save" class="btn">Salvar</button><button onclick="go('index.html')" class="btn ghost">Cancelar</button></div>
+</div>
+<script src="js/script.js"></script>
+<script>
+document.getElementById('save').onclick = ()=>{
+  const u=document.getElementById('user').value.trim(); const p=document.getElementById('pass').value.trim(); const days=Array.from(document.querySelectorAll('.reg-day:checked')).map(c=>Number(c.value));
+  if(!u||!p){ alert('Preencha'); return;}
+  const KEY='diario_cetep_lnab_v1'; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); if(s[u]){ alert('Usuário existe'); return; } s[u]={senha:p,dias:days,turmas:{},horarios:{1:['','','','','',''],2:['','','','','',''],3:['','','','','',''],4:['','','','','',''],5:['','','','','','']}}; localStorage.setItem(KEY, JSON.stringify(s)); alert('Salvo'); window.location='index.html';
+};
+</script>
+</body></html>

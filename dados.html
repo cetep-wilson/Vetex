@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Dados</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="brand">📘 Diário cetep / lnab</div><div id="header-user" class="small"></div></div>
+<div class="container card"><h3>Dados do professor</h3>
+<div id="summary" class="small"></div>
+<div style="margin-top:12px"><button onclick="go('dashboard.html')" class="btn">Voltar</button></div>
+</div>
+<script src="js/script.js"></script>
+<script>
+function updateSummary(){ const u=sessionStorage.getItem('diario_user'); if(!u){ window.location='index.html'; return; } const s=JSON.parse(localStorage.getItem('diario_cetep_lnab_v1')||'{}'); const p=s[u]; let tcount=Object.keys(p.turmas||{}).length; let acount=0; Object.values(p.turmas||{}).forEach(t=> acount += (t.alunos||[]).length); document.getElementById('summary').innerHTML = 'Turmas: <b>'+tcount+'</b><br>Alunos: <b>'+acount+'</b>'; }
+window.addEventListener('load', updateSummary);
+</script>
+</body></html>

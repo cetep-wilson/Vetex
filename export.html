@@ -1,0 +1,14 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Export</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="brand">📘 Diário cetep / lnab</div></div>
+<div class="container card"><h3>Exportar CSV</h3>
+<p class="small">Exporta presenças e notas por turma / professor.</p>
+<div style="display:flex;gap:8px"><select id="selExport" class="input"></select><button id="btnExpPres" class="btn">Presenças</button><button id="btnExpNotas" class="btn ghost">Notas</button></div>
+<div style="margin-top:12px"><button onclick="go('dashboard.html')" class="btn">Voltar</button></div>
+</div>
+<script src="js/script.js"></script>
+<script>
+function populate(){ const u=sessionStorage.getItem('diario_user'); if(!u) return; const s=JSON.parse(localStorage.getItem('diario_cetep_lnab_v1')||'{}'); const sel=document.getElementById('selExport'); sel.innerHTML=''; Object.keys(s[u].turmas||{}).forEach(t=>{ const o=document.createElement('option'); o.value=t; o.text=t; sel.appendChild(o); }); }
+document.getElementById('btnExpPres').onclick = ()=> alert('Use a aba Dados para exportar CSV completo (próxima versão fará download direto).');
+window.addEventListener('load', populate);
+</script>
+</body></html>

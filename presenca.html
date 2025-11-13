@@ -1,0 +1,47 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Presença</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="brand">📘 Diário cetep / lnab</div><div id="header-user" class="small"></div></div>
+<div class="container card">
+  <h3>Presença — selecionar turma</h3>
+  <div style="display:flex;gap:8px;align-items:center">
+    <select id="selTurma" class="input" style="width:360px"></select>
+  </div>
+  <div style="display:flex;gap:12px;margin-top:12px;align-items:flex-start">
+    <div id="calendar" style="width:360px"></div>
+    <div style="flex:1"><div id="info" class="small">Selecione um dia habilitado</div><div id="slots"></div></div>
+  </div>
+  <div style="margin-top:12px"><button onclick="go('dashboard.html')" class="btn">Voltar</button></div>
+</div>
+<script src="js/script.js"></script>
+<script>
+const KEY='diario_cetep_lnab_v1';
+function requireAuth(){ const u=sessionStorage.getItem('diario_user'); if(!u){ alert('Faça login'); window.location.href='index.html'; return null } return u; }
+function populateTurmas(){ const u=requireAuth(); if(!u) return; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); const sel=document.getElementById('selTurma'); sel.innerHTML=''; const opt=document.createElement('option'); opt.value=''; opt.text='-- selecione --'; sel.appendChild(opt); Object.keys((s[u].turmas)||{}).forEach(tn=>{ const o=document.createElement('option'); o.value=tn; o.text=tn; sel.appendChild(o); }); sel.onchange = renderCalendar; }
+function renderCalendar(){
+  const u=requireAuth(); if(!u) return; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); const turma=document.getElementById('selTurma').value; const cal=document.getElementById('calendar'); cal.innerHTML=''; if(!turma){ cal.innerHTML='<div class="small">Selecione uma turma</div>'; return; }
+  const t=s[u].turmas[turma]; const dias=t.dias||[]; const now=new Date(); const year=now.getFullYear(); const month=now.getMonth(); const head=document.createElement('div'); head.style.display='flex'; head.style.justifyContent='space-between'; head.style.marginBottom='8px'; head.innerHTML=`<strong>${now.toLocaleString('pt-BR',{month:'long'})} ${year}</strong>`; cal.appendChild(head);
+  const grid=document.createElement('div'); grid.className='cal-grid calendar'; ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(h=>{ const c=document.createElement('div'); c.className='cal-cell'; c.style.fontWeight='700'; c.textContent=h; grid.appendChild(c); });
+  const first=new Date(year,month,1).getDay(); const dim=new Date(year,month+1,0).getDate();
+  for(let i=0;i<first;i++){ const c=document.createElement('div'); c.className='cal-cell out'; grid.appendChild(c); }
+  for(let d=1; d<=dim; d++){ const dt=new Date(year,month,d); const wk=dt.getDay(); const cell=document.createElement('div'); cell.className='cal-cell'; cell.textContent=d; if(dias.includes(wk)){ cell.classList.add('active'); cell.onclick = ()=> onSelect(dt,turma); } else cell.classList.add('disabled'); grid.appendChild(cell); }
+  cal.appendChild(grid);
+}
+function onSelect(date,turma){
+  const u=requireAuth(); if(!u) return; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); const iso = date.toISOString().slice(0,10);
+  document.getElementById('info').textContent = 'Data: '+iso+' — Turma: '+turma;
+  const slotsDiv=document.getElementById('slots'); slotsDiv.innerHTML='';
+  const slots = (s[u].horarios && s[u].horarios[date.getDay()])||['','','','','',''];
+  s[u].turmas[turma].presencas = s[u].turmas[turma].presencas||{}; s[u].turmas[turma].presencas[iso]= s[u].turmas[turma].presencas[iso]||{};
+  for(let i=0;i<6;i++){ const card=document.createElement('div'); card.className='pres-row'; const label=document.createElement('div'); label.style.flex='1'; label.innerHTML='<strong>Slot '+(i+1)+'</strong><div class="small">'+(slots[i]||'(sem turma)')+'</div>'; card.appendChild(label);
+    if(slots[i]!==turma){ card.appendChild(document.createElement('div')).innerHTML='<span class="small">—</span>'; } else {
+      const list=document.createElement('div'); list.style.display='flex'; list.style.flexDirection='column';
+      s[u].turmas[turma].presencas[iso][i]= s[u].turmas[turma].presencas[iso][i] || Array(s[u].turmas[turma].alunos.length).fill('P');
+      s[u].turmas[turma].alunos.forEach((al,idx)=>{ const lbl=document.createElement('label'); lbl.style.display='flex'; lbl.style.justifyContent='space-between'; lbl.innerHTML = '<span>'+(idx+1)+'. '+al+'</span>'; const chk=document.createElement('input'); chk.type='checkbox'; chk.checked = s[u].turmas[turma].presencas[iso][i][idx]==='F'; chk.onchange = ()=>{ s[u].turmas[turma].presencas[iso][i][idx] = chk.checked ? 'F' : 'P'; localStorage.setItem(KEY, JSON.stringify(s)); }; lbl.appendChild(chk); list.appendChild(lbl); });
+      card.appendChild(list);
+    }
+    slotsDiv.appendChild(card);
+  }
+  localStorage.setItem(KEY, JSON.stringify(s));
+}
+window.addEventListener('load', populateTurmas);
+</script>
+</body></html>

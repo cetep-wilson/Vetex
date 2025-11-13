@@ -1,0 +1,46 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Turmas</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="brand">📘 Diário cetep / lnab</div><div id="header-user" class="small"></div></div>
+<div class="container card"><h3>Turmas</h3>
+<p class="small">Adicionar/Editar turmas. Os dados são salvos no navegador.</p>
+<div style="display:flex;gap:8px">
+  <input id="nomeTurma" class="input" placeholder="Nome da turma"/>
+  <input id="qtdAlunos" class="input" placeholder="Qtd. alunos" type="number" style="width:120px"/>
+</div>
+<div class="days-row" id="diasRow">
+  <label><input type="checkbox" value="1"/> Seg</label>
+  <label><input type="checkbox" value="2"/> Ter</label>
+  <label><input type="checkbox" value="3"/> Qua</label>
+  <label><input type="checkbox" value="4"/> Qui</label>
+  <label><input type="checkbox" value="5"/> Sex</label>
+</div>
+<div style="display:flex;gap:8px;margin-top:8px">
+  <button id="btnAddTurma" class="btn">Adicionar</button>
+  <button onclick="go('dashboard.html')" class="btn">Voltar</button>
+</div>
+<h4 style="margin-top:12px">Lista de turmas</h4>
+<ul id="listaTurmas" class="list"></ul>
+</div>
+<script src="js/script.js"></script>
+<script>
+const KEY='diario_cetep_lnab_v1';
+function requireAuth(){ const u=sessionStorage.getItem('diario_user'); if(!u) { alert('Faça login'); window.location.href='index.html'; return null } return u; }
+function refreshList(){
+  const u=requireAuth(); if(!u) return;
+  const s=JSON.parse(localStorage.getItem(KEY)||'{}'); const p = s[u]; const ul=document.getElementById('listaTurmas'); ul.innerHTML='';
+  if(!p.turmas) p.turmas={};
+  Object.keys(p.turmas).forEach(name=>{ const li=document.createElement('li'); li.className='turma-item'; li.innerHTML=`<div><strong>${name}</strong><div class="small">Alunos: ${p.turmas[name].qtd||0}</div></div><div style="display:flex;gap:8px"><button onclick="editTurma('${encodeURIComponent(name)}')" class="btn">Editar</button><button onclick="removeTurma('${encodeURIComponent(name)}')" class="btn ghost">Remover</button></div>`; ul.appendChild(li); });
+}
+document.getElementById('btnAddTurma').onclick = ()=>{
+  const u=requireAuth(); if(!u) return;
+  const name=document.getElementById('nomeTurma').value.trim(); const qtd=Number(document.getElementById('qtdAlunos').value||0);
+  const dias=Array.from(document.querySelectorAll('#diasRow input[type=checkbox]:checked')).map(c=>Number(c.value));
+  if(!name){ alert('Nome é obrigatório'); return; }
+  const s=JSON.parse(localStorage.getItem(KEY)||'{}'); if(!s[u].turmas) s[u].turmas={};
+  s[u].turmas[name]={qtd:qtd,alunos: Array.from({length:qtd},(_,i)=>'Aluno '+(i+1)),notas:Array.from({length:qtd},()=>[0,0,0]),presencas:{},dias:dias};
+  localStorage.setItem(KEY, JSON.stringify(s)); document.getElementById('nomeTurma').value=''; document.getElementById('qtdAlunos').value=''; refreshList();
+}
+function editTurma(enc){ const name=decodeURIComponent(enc); alert('Editar turma: '+name+' (use painel para isso)'); }
+function removeTurma(enc){ const name=decodeURIComponent(enc); if(!confirm('Remover '+name+' ?')) return; const u=requireAuth(); if(!u) return; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); delete s[u].turmas[name]; localStorage.setItem(KEY, JSON.stringify(s)); refreshList(); }
+window.addEventListener('load', refreshList);
+</script>
+</body></html>

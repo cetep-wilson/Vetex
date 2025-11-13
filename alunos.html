@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Alunos</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="brand">📘 Diário cetep / lnab</div></div>
+<div class="container card"><h3>Alunos (visualizador)</h3><div id="alList"></div><div style="margin-top:12px"><button onclick="go('dashboard.html')" class="btn">Voltar</button></div></div>
+<script src="js/script.js"></script>
+<script>
+function showAlunos(){ const u=sessionStorage.getItem('diario_user'); if(!u) return; const s=JSON.parse(localStorage.getItem('diario_cetep_lnab_v1')||'{}'); const out=document.getElementById('alList'); out.innerHTML=''; Object.values(s[u].turmas||{}).forEach((t)=> t.alunos.forEach((a,i)=>{ const d=document.createElement('div'); d.className='turma-item'; d.textContent=(i+1)+'. '+a; out.appendChild(d); })); }
+window.addEventListener('load', showAlunos);
+</script>
+</body></html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Diário cetep / lnab — Login</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="brand">📘 Diário cetep / lnab</div><div id="header-user" class="small"></div></div>
+<div class="container card">
+  <h3>Entrar</h3>
+  <input id="loginUser" class="input" placeholder="Usuário (ex: prof1)"/>
+  <input id="loginPass" class="input" placeholder="Senha" type="password"/>
+  <div style="display:flex;gap:8px"><button id="btnLogin" class="btn">Entrar</button><button onclick="go('cadastrar.html')" class="btn">Cadastrar</button></div>
+  <p class="small">Contas de teste: prof1/123 e prof2/456</p>
+</div>
+<script src="js/script.js"></script>
+<script>
+const KEY='diario_cetep_lnab_v1';
+if(!localStorage.getItem(KEY)){
+  const seed = {prof1:{senha:'123',dias:[2,4],turmas:{}},prof2:{senha:'456',dias:[1,5],turmas:{}}};
+  localStorage.setItem(KEY, JSON.stringify(seed));
+}
+document.getElementById('btnLogin').onclick = ()=>{
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value.trim();
+  const s=JSON.parse(localStorage.getItem(KEY)||'{}');
+  if(u && s[u] && s[u].senha===p){
+    sessionStorage.setItem('diario_user', u);
+    window.location.href='presenca.html'; // go directly to select-turma as requested
+  } else {
+    alert('Usuário/senha inválidos');
+  }
+};
+</script>
+</body></html>

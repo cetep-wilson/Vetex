@@ -1,0 +1,23 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Horário</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="brand">📘 Diário cetep / lnab</div><div id="header-user" class="small"></div></div>
+<div class="container card"><h3>Horário</h3>
+<p class="small">Atribua turmas aos 6 slots fixos por dia.</p>
+<div style="display:flex;gap:8px;align-items:center"><select id="weekday" class="input" style="width:220px"></select><button id="btnLoad" class="btn">Carregar</button></div>
+<div id="slotsArea"></div>
+<div style="margin-top:12px"><button onclick="go('dashboard.html')" class="btn">Voltar</button></div>
+</div>
+<script src="js/script.js"></script>
+<script>
+const KEY='diario_cetep_lnab_v1';
+function requireAuth(){ const u=sessionStorage.getItem('diario_user'); if(!u) { alert('Faça login'); window.location.href='index.html'; return null } return u; }
+function populateWeek(){ const sel=document.getElementById('weekday'); ['Seg','Ter','Qua','Qui','Sex'].forEach((d,i)=>{ const o=document.createElement('option'); o.value=i+1; o.text=d; sel.appendChild(o); }); }
+function renderSlots(){
+  const u=requireAuth(); if(!u) return; const day=Number(document.getElementById('weekday').value); const s=JSON.parse(localStorage.getItem(KEY)||'{}'); const arr = (s[u].horarios && s[u].horarios[day])||['','','','','',''];
+  const slots = ['1ª 07:00-07:45','2ª 07:45-08:30','3ª 08:30-09:15','4ª 09:15-10:00','Intervalo 10:00-10:15','5ª 10:15-11:00','6ª 11:00-11:45'];
+  const area=document.getElementById('slotsArea'); area.innerHTML='';
+  for(let i=0;i<6;i++){ const row=document.createElement('div'); row.style.display='flex'; row.style.gap='8px'; row.style.marginTop='8px'; const lab=document.createElement('div'); lab.style.width='220px'; lab.textContent = slots[i]; const sel=document.createElement('select'); sel.style.flex='1'; const em=document.createElement('option'); em.value=''; em.text='(vazio)'; sel.appendChild(em); Object.keys((s[u].turmas)||{}).forEach(tn=>{ const o=document.createElement('option'); o.value=tn; o.text=tn; if(arr[i]===tn) o.selected=true; sel.appendChild(o); }); row.appendChild(lab); row.appendChild(sel); area.appendChild(row); }
+}
+document.getElementById('btnLoad').onclick = renderSlots;
+window.addEventListener('load', populateWeek);
+</script>
+</body></html>
